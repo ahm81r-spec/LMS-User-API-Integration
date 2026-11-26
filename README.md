@@ -1,6 +1,6 @@
 # Dibi Edu
 
-A simple educational website built with React and Vite.
+ API Integration to Dibi Edu user list
 
 ## Run the Project
 
