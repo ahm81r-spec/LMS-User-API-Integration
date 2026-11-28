@@ -1,5 +1,5 @@
 import { Button } from "./ui/button";
-import { ImageMagnifier } from "../App";
+import { ImageMagnifier } from "./ui/magnifier";
 
 export const aNavBar = {
   className:
@@ -10,7 +10,7 @@ export const aNavBar = {
     "[&_a]:before:bg-[#898a8b] [&_a]:before:transition-all [&_a]:before:duration-500 [&_a]:hover:before:w-full",
 };
 
-export default function Navbar({ onSignUp }) {
+export default function Navbar({ onUser }) {
   return (
     <div className="mt-2 px-4">
       <div className="flex justify-between border-b border-[#e5e8eb] mb-12 pb-4 ">
@@ -27,7 +27,10 @@ export default function Navbar({ onSignUp }) {
           <a href="#courses">Courses</a>
           <a href="#">About</a>
           <a href="#">Contact</a>
-          <Button onClick={onSignUp}>Sign Up</Button>
+          <a href="#" onClick={onUser}>
+            Users
+          </a>
+          <Button>Sign Up</Button>
         </div>
       </div>
     </div>

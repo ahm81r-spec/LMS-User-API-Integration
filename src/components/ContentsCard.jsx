@@ -1,6 +1,6 @@
-import { contents } from "../App";
+import { contents } from "../data/contents";
 import { Card } from "./ui/card";
-import { ImageMagnifier } from "../App";
+import { ImageMagnifier } from "./ui/magnifier";
 
 export default function ContentsCard() {
   return (

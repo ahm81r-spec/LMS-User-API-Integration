@@ -1,7 +1,7 @@
-import { courses } from "../App";
+import { courses } from "../data/courses";
 import { Card2 } from "./ui/card";
 import { Button2 } from "./ui/button";
-import { ImageMagnifier } from "../App";
+import { ImageMagnifier } from "./ui/magnifier";
 
 export default function CoursesCard() {
   return (
