@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Pagination from "./ui/pagination";
 
-export default function Assignments() {
+export default function Assignments({ role, userId }) {
   const [todos, setTodos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -22,7 +22,10 @@ export default function Assignments() {
 
     const fetchTodos = async () => {
       try {
-        const url = "https://dummyjson.com/todos";
+        const url =
+          role === "user"
+            ? `https://dummyjson.com/todos?userId=${encodeURIComponent(userId)}`
+            : "https://dummyjson.com/todos";
         const response = await fetch(url);
         const data = await response.json();
 
@@ -34,7 +37,15 @@ export default function Assignments() {
         }
 
         if (active) {
-          setTodos(data.todos);
+          const mappedTodos = data.todos.map((todo) => ({
+            ...todo,
+            userId: 16 + ((((todo.userId - 1) % 15) + 15) % 15),
+          }));
+          setTodos(
+            role === "user"
+              ? mappedTodos.filter((todo) => todo.userId === userId)
+              : mappedTodos,
+          );
         }
       } catch (requestError) {
         if (active) setError(requestError.message);
@@ -47,7 +58,7 @@ export default function Assignments() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [role, userId]);
 
   useEffect(() => {
     let active = true;

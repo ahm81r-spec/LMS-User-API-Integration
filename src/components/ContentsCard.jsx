@@ -2,7 +2,7 @@ import { contents } from "../data/contents";
 import { Card } from "./ui/card";
 import { ImageMagnifier } from "./ui/magnifier";
 
-export default function ContentsCard({ onAssignments }) {
+export default function ContentsCard({ canAccessAssignments, onAssignments }) {
   return (
     <div className="why-dibiedu grid flex-col gap-5">
       <div className="description">
@@ -21,7 +21,11 @@ export default function ContentsCard({ onAssignments }) {
             icon={<ImageMagnifier src={content.icon} alt={content.alt} />}
             title={content.title}
             desc={content.desc}
-            onClick={content.id === 2 ? onAssignments : undefined}
+            onClick={
+              content.id === 2 && canAccessAssignments
+                ? onAssignments
+                : undefined
+            }
           />
         ))}
       </div>

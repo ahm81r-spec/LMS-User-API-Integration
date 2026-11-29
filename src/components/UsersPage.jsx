@@ -1,28 +1,41 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Button2 } from "./ui/button";
+import UserDetail from "./UserDetail";
 
-export default function UsersPage() {
+export default function UsersPage({ token, role }) {
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState(null);
 
   useEffect(() => {
+    if (!token || (role !== "admin" && role !== "moderator")) return;
+
+    let active = true;
     const fetchUsers = async () => {
       try {
-        // Replace with your actual API endpoint
-        const response = await fetch("https://dummyjson.com/users");
-        if (!response.ok) throw new Error("Failed to fetch users");
+        const response = await fetch("https://dummyjson.com/users", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.message || "Failed to fetch users.");
+        }
         const data = await response.json();
-        setUsers(data.users);
-      } catch (err) {
-        setError(err.message);
+        if (active) setUsers(data.users);
+      } catch (requestError) {
+        if (active) setError(requestError.message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchUsers();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [token, role]);
 
   const filteredUsers = users.filter(
     (user) =>
@@ -32,105 +45,81 @@ export default function UsersPage() {
       user.email.toLowerCase().includes(search.toLowerCase()),
   );
 
-  if (loading) return <div style={{ padding: "2rem" }}>Loading users...</div>;
+  if (!token) {
+    return <p className="mx-auto max-w-4xl p-8">Log in to view users.</p>;
+  }
+  if (role !== "admin" && role !== "moderator") {
+    return (
+      <p className="mx-auto max-w-4xl p-8" role="alert">
+        You do not have permission to view users.
+      </p>
+    );
+  }
+  if (selectedUserId) {
+    return (
+      <UserDetail
+        userId={selectedUserId}
+        token={token}
+        onBack={() => setSelectedUserId(null)}
+      />
+    );
+  }
+  if (loading) {
+    return <p className="mx-auto max-w-4xl p-8">Loading users...</p>;
+  }
   if (error)
-    return <div style={{ padding: "2rem", color: "red" }}>Error: {error}</div>;
+    return (
+      <p role="alert" className="mx-auto max-w-4xl p-8 text-rose-700">
+        Error: {error}
+      </p>
+    );
 
   return (
-    <div
-      style={{
-        maxWidth: "900px",
-        margin: "0 auto",
-        padding: "2rem",
-        fontFamily: "sans-serif",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "1.5rem",
-        }}
-      >
-        <h1 style={{ margin: 0 }}>Users ({filteredUsers.length})</h1>
+    <main className="mx-auto max-w-4xl px-4 pb-12">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="m-0 text-3xl font-bold">
+          Users ({filteredUsers.length})
+        </h1>
         <input
+          aria-label="Search users"
           type="text"
           placeholder="Search by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{
-            padding: "0.5rem 0.75rem",
-            width: "260px",
-            borderRadius: "6px",
-            border: "1px solid #ccc",
-          }}
+          className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 sm:max-w-xs"
         />
       </div>
 
       {filteredUsers.length === 0 ? (
         <p>No users match your search.</p>
       ) : (
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            textAlign: "left",
-          }}
-        >
-          <thead>
-            <tr
-              style={{
-                borderBottom: "2px solid #e2e8f0",
-                backgroundColor: "#f8fafc",
-              }}
-            >
-              <th style={cellStyle}>Name</th>
-              <th style={cellStyle}>Email</th>
-              {/* <th style={cellStyle}>Role / Company</th> */}
-              <th style={cellStyle}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredUsers.map((user) => (
-              <tr key={user.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
-                <td style={cellStyle}>
-                  <strong>
-                    {user.firstName} {user.lastName}
-                  </strong>
-                </td>
-                <td style={cellStyle}>{user.email}</td>
-                {/* <td style={cellStyle}>{user.company?.name || "Member"}</td> */}
-                <td style={cellStyle}>
-                  <button
-                    onClick={() =>
-                      alert(
-                        `Viewing profile for ${user.firstName} ${user.lastName}`,
-                      )
-                    }
-                    style={buttonStyle}
-                  >
-                    View
-                  </button>
-                </td>
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full border-collapse text-left">
+            <thead className="bg-slate-50">
+              <tr className="border-b-2 border-slate-200">
+                <th className="p-3 sm:p-4">Name</th>
+                <th className="p-3 sm:p-4">Email</th>
+                <th className="p-3 sm:p-4">Details</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filteredUsers.map((user) => (
+                <tr key={user.id} className="border-b border-slate-100">
+                  <td className="p-3 sm:p-4">
+                    {user.firstName} {user.lastName}
+                  </td>
+                  <td className="p-3 sm:p-4">{user.email}</td>
+                  <td className="p-3 sm:p-4">
+                    <Button2 onClick={() => setSelectedUserId(user.id)}>
+                      View
+                    </Button2>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </div>
+    </main>
   );
 }
-
-const cellStyle = {
-  padding: "0.75rem 1rem",
-};
-
-const buttonStyle = {
-  padding: "0.35rem 0.75rem",
-  backgroundColor: "#2563eb",
-  color: "#fff",
-  border: "none",
-  borderRadius: "4px",
-  cursor: "pointer",
-};

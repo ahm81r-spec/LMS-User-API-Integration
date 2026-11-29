@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "./ui/button";
 import { ImageMagnifier } from "./ui/magnifier";
 
@@ -10,10 +11,33 @@ export const aNavBar = {
     "[&_a]:before:bg-[#898a8b] [&_a]:before:transition-all [&_a]:before:duration-500 [&_a]:hover:before:w-full",
 };
 
-export default function Navbar({ onUser }) {
+export default function Navbar({
+  isAuthenticated,
+  userName,
+  canAccessUsers,
+  onHome,
+  onSignUp,
+  onLogin,
+  onUser,
+  onLogout,
+}) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const handleHome = (event) => {
+    event.preventDefault();
+    onHome();
+    setIsMenuOpen(false);
+  };
+
+  const handleUsers = (event) => {
+    event.preventDefault();
+    onUser();
+    setIsMenuOpen(false);
+  };
+
   return (
-    <div className="mt-2 px-4">
-      <div className="flex justify-between border-b border-[#e5e8eb] mb-12 pb-4 ">
+    <div className="mt-2 mb-12 px-4">
+      <div className="flex justify-between border-b border-[#e5e8eb] pb-4 ">
         <div className="flex items-center ml-[2.5%] cursor-pointer">
           <ImageMagnifier
             src={"/public/assets/logo.svg"}
@@ -21,18 +45,148 @@ export default function Navbar({ onUser }) {
           />
         </div>
         <div
-          className={`flex gap-4 items-center mr-[2.5%] sm:px-0 ${aNavBar.className} ${aNavBar.className2} ${aNavBar.className3}`}
+          className={`hidden sm:flex gap-4 items-center mr-[2.5%] sm:px-0 ${aNavBar.className} ${aNavBar.className2} ${aNavBar.className3}`}
         >
-          <a href="#">Home</a>
+          <a href="#" onClick={handleHome}>
+            Home
+          </a>
           <a href="#courses">Courses</a>
           <a href="#">About</a>
           <a href="#">Contact</a>
-          <a href="#" onClick={onUser}>
+          {isAuthenticated && canAccessUsers && (
+            <a href="#users" onClick={handleUsers}>
+              Users
+            </a>
+          )}
+          {isAuthenticated ? (
+            <>
+              <span className="text-sm text-slate-600">
+                Hello, {userName || "user"}
+              </span>
+              <Button onClick={onLogout}>Log Out</Button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onLogin}
+                className="cursor-pointer border-0 bg-transparent px-2 text-[#125ced]"
+              >
+                Log In
+              </button>
+              <Button onClick={onSignUp}>Sign Up</Button>
+            </>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label={
+            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="mr-[2.5%] inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 sm:hidden"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            className="h-6 w-6"
+          >
+            {isMenuOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
+      </div>
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        className={`${isMenuOpen ? "flex" : "hidden"} mb-6 flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:hidden`}
+      >
+        <a
+          href="#"
+          onClick={handleHome}
+          className="rounded-md px-3 py-2 text-slate-800 no-underline hover:bg-slate-100"
+        >
+          Home
+        </a>
+        <a
+          href="#courses"
+          onClick={() => setIsMenuOpen(false)}
+          className="rounded-md px-3 py-2 text-slate-800 no-underline hover:bg-slate-100"
+        >
+          Courses
+        </a>
+        <a
+          href="#"
+          onClick={() => setIsMenuOpen(false)}
+          className="rounded-md px-3 py-2 text-slate-800 no-underline hover:bg-slate-100"
+        >
+          About
+        </a>
+        <a
+          href="#"
+          onClick={() => setIsMenuOpen(false)}
+          className="rounded-md px-3 py-2 text-slate-800 no-underline hover:bg-slate-100"
+        >
+          Contact
+        </a>
+        {isAuthenticated && canAccessUsers && (
+          <a
+            href="#users"
+            onClick={handleUsers}
+            className="rounded-md px-3 py-2 text-slate-800 no-underline hover:bg-slate-100"
+          >
             Users
           </a>
-          <Button>Sign Up</Button>
+        )}
+        <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-3">
+          {isAuthenticated ? (
+            <>
+              <span className="text-sm text-slate-600">
+                Hello, {userName || "user"}
+              </span>
+              <Button
+                onClick={() => {
+                  onLogout();
+                  setIsMenuOpen(false);
+                }}
+                className="mt-0"
+              >
+                Log Out
+              </Button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  onLogin();
+                  setIsMenuOpen(false);
+                }}
+                className="cursor-pointer border-0 bg-transparent px-2 text-[#125ced]"
+              >
+                Log In
+              </button>
+              <Button
+                onClick={() => {
+                  onSignUp();
+                  setIsMenuOpen(false);
+                }}
+                className="mt-0"
+              >
+                Sign Up
+              </Button>
+            </>
+          )}
         </div>
-      </div>
+      </nav>
     </div>
   );
 }
