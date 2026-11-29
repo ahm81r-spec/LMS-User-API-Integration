@@ -1,14 +1,67 @@
+import { useEffect, useState } from "react";
 import { courses } from "../data/courses";
 import { Card2 } from "./ui/card";
-import { Button2 } from "./ui/button";
 import { ImageMagnifier } from "./ui/magnifier";
+import Pagination from "./ui/pagination";
 
 export default function CoursesCard() {
+  const coursesPerPage = 3;
+  const [postCourses, setPostCourses] = useState([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [postsError, setPostsError] = useState("");
+  const [showAllCourses, setShowAllCourses] = useState(false);
+  const [page, setPage] = useState(1);
+  const allCourses = [...courses, ...postCourses];
+  const pageCount = Math.ceil(allCourses.length / coursesPerPage);
+  const visibleCourses = allCourses.slice(
+    (page - 1) * coursesPerPage,
+    page * coursesPerPage,
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchPostCourses = async () => {
+      try {
+        const response = await fetch("https://dummyjson.com/posts");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to fetch more courses.");
+        }
+        if (!Array.isArray(data.posts)) {
+          throw new Error("The posts response was invalid.");
+        }
+
+        if (active) {
+          setPostCourses(
+            data.posts.map((post, index) => ({
+              id: index + 10,
+              img: `https://dummyjson.com/image/300x200?type=webp&text=${encodeURIComponent(post.title)}&fontSize=8`,
+              alt: `${post.title} poster`,
+              title: post.title,
+              desc: post.body,
+            })),
+          );
+        }
+      } catch (requestError) {
+        if (active) setPostsError(requestError.message);
+      } finally {
+        if (active) setPostsLoading(false);
+      }
+    };
+
+    fetchPostCourses();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="courses flex flex-col items-stretch gap-5" id="courses">
-      <h2 className="mt-2 text-2xl font-weight: 900">Featured Courses</h2>
+      <h2 className="mt-2 text-2xl font-black">Featured Courses</h2>
       <div className="course-container grid grid-cols-1 sm:grid-cols-3  gap-5 overflow-hidden">
-        {courses.map((course) => (
+        {visibleCourses.map((course) => (
           <Card2
             key={course.id}
             img={<ImageMagnifier src={course.img} alt={course.alt} />}
@@ -17,7 +70,20 @@ export default function CoursesCard() {
           />
         ))}
       </div>
-      <Button2>View All Courses</Button2>
+      {postsLoading && <p>Loading more courses...</p>}
+      {postsError && (
+        <p role="alert" className="text-rose-700">
+          Error: {postsError}
+        </p>
+      )}
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        onPageChange={setPage}
+        isExpanded={showAllCourses}
+        onExpandedChange={setShowAllCourses}
+        viewAllLabel="View All Courses"
+      />
     </div>
   );
 }
