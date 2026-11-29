@@ -5,6 +5,10 @@ export default function Assignments({ role, userId }) {
   const [todos, setTodos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [completionFilters, setCompletionFilters] = useState({
+    completed: true,
+    incomplete: true,
+  });
   const [quotes, setQuotes] = useState([]);
   const [quotesLoading, setQuotesLoading] = useState(true);
   const [quotesError, setQuotesError] = useState("");
@@ -15,6 +19,9 @@ export default function Assignments({ role, userId }) {
   const visibleQuestions = quotes.slice(
     (questionPage - 1) * questionsPerPage,
     questionPage * questionsPerPage,
+  );
+  const filteredTodos = todos.filter((todo) =>
+    todo.completed ? completionFilters.completed : completionFilters.incomplete,
   );
 
   useEffect(() => {
@@ -101,41 +108,81 @@ export default function Assignments({ role, userId }) {
       ) : todos.length === 0 ? (
         <p>No assignments found.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full border-collapse text-left">
-            <thead className="bg-slate-50">
-              <tr className="border-b-2 border-slate-200">
-                <th scope="col" className="p-3 sm:p-4">
-                  Todo
-                </th>
-                <th scope="col" className="p-3 sm:p-4">
-                  User ID
-                </th>
-                <th scope="col" className="p-3 sm:p-4">
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {todos.map((todo) => (
-                <tr key={todo.id} className="border-b border-slate-100">
-                  <td className="p-3 sm:p-4">{todo.todo}</td>
-                  <td className="p-3 sm:p-4">{todo.userId}</td>
-                  <td className="p-3 sm:p-4">
-                    <span
-                      className={
-                        todo.completed
-                          ? "rounded-full bg-emerald-100 px-2.5 py-1 text-sm text-emerald-800"
-                          : "rounded-full bg-amber-100 px-2.5 py-1 text-sm text-amber-800"
-                      }
-                    >
-                      {todo.completed ? "Completed" : "Incomplete"}
-                    </span>
-                  </td>
+        <div>
+          <div className="mb-4 flex gap-4">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={completionFilters.completed}
+                onChange={(event) =>
+                  setCompletionFilters((filters) => ({
+                    ...filters,
+                    completed: event.target.checked,
+                  }))
+                }
+                className="accent-indigo-700"
+              />
+              Completed
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={completionFilters.incomplete}
+                onChange={(event) =>
+                  setCompletionFilters((filters) => ({
+                    ...filters,
+                    incomplete: event.target.checked,
+                  }))
+                }
+                className="accent-indigo-700"
+              />
+              Incomplete
+            </label>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <table className="w-full border-collapse text-left">
+              <thead className="bg-slate-50">
+                <tr className="border-b-2 border-slate-200">
+                  <th scope="col" className="p-3 sm:p-4">
+                    Todo
+                  </th>
+                  <th scope="col" className="p-3 sm:p-4">
+                    User ID
+                  </th>
+                  <th scope="col" className="p-3 sm:p-4">
+                    Status
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filteredTodos.length === 0 ? (
+                  <tr>
+                    <td colSpan="3" className="p-4 text-slate-600">
+                      No assignments match the selected filters.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredTodos.map((todo) => (
+                    <tr key={todo.id} className="border-b border-slate-100">
+                      <td className="p-3 sm:p-4">{todo.todo}</td>
+                      <td className="p-3 sm:p-4">{todo.userId}</td>
+                      <td className="p-3 sm:p-4">
+                        <span
+                          className={
+                            todo.completed
+                              ? "rounded-full bg-emerald-100 px-2.5 py-1 text-sm text-emerald-800"
+                              : "rounded-full bg-amber-100 px-2.5 py-1 text-sm text-amber-800"
+                          }
+                        >
+                          {todo.completed ? "Completed" : "Incomplete"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

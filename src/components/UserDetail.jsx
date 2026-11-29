@@ -63,6 +63,16 @@ export default function UserDetail({ userId, token, onBack }) {
               {user.firstName} {user.lastName}
             </h1>
             <p className="text-slate-600">{user.email}</p>
+            <p className="text-slate-600">
+              {
+                (user.role =
+                  user.role === "moderator"
+                    ? "teacher"
+                    : user.role === "user"
+                      ? "student"
+                      : user.role)
+              }
+            </p>
           </div>
         </div>
         <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -88,19 +98,6 @@ export default function UserDetail({ userId, token, onBack }) {
               {[user.address?.address, user.address?.city, user.address?.state]
                 .filter(Boolean)
                 .join(", ")}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">User's Role</dt>
-            <dd>
-              {
-                (user.role =
-                  user.role === "moderator"
-                    ? "teacher"
-                    : user.role === "user"
-                      ? "student"
-                      : user.role)
-              }
             </dd>
           </div>
         </dl>

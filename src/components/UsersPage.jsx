@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button2 } from "./ui/button";
-import UserDetail from "./UserDetail";
+import { useNavigate } from "react-router-dom";
 
 export default function UsersPage({ token, role }) {
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedUserId, setSelectedUserId] = useState(null);
 
   useEffect(() => {
     if (!token || (role !== "admin" && role !== "moderator")) return;
@@ -42,7 +42,15 @@ export default function UsersPage({ token, role }) {
       `${user.firstName} ${user.lastName}`
         .toLowerCase()
         .includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase()),
+      user.email.toLowerCase().includes(search.toLowerCase()) ||
+      (user.role =
+        user.role === "moderator"
+          ? "teacher"
+          : user.role === "user"
+            ? "student"
+            : user.role)
+        .toLowerCase()
+        .includes(search.toLowerCase()),
   );
 
   if (!token) {
@@ -53,15 +61,6 @@ export default function UsersPage({ token, role }) {
       <p className="mx-auto max-w-4xl p-8" role="alert">
         You do not have permission to view users.
       </p>
-    );
-  }
-  if (selectedUserId) {
-    return (
-      <UserDetail
-        userId={selectedUserId}
-        token={token}
-        onBack={() => setSelectedUserId(null)}
-      />
     );
   }
   if (loading) {
@@ -83,7 +82,7 @@ export default function UsersPage({ token, role }) {
         <input
           aria-label="Search users"
           type="text"
-          placeholder="Search by name or email..."
+          placeholder="Search by name, role or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 sm:max-w-xs"
@@ -99,6 +98,7 @@ export default function UsersPage({ token, role }) {
               <tr className="border-b-2 border-slate-200">
                 <th className="p-3 sm:p-4">Name</th>
                 <th className="p-3 sm:p-4">Email</th>
+                <th className="p-3 sm:p-4">Role</th>
                 <th className="p-3 sm:p-4">Details</th>
               </tr>
             </thead>
@@ -110,7 +110,17 @@ export default function UsersPage({ token, role }) {
                   </td>
                   <td className="p-3 sm:p-4">{user.email}</td>
                   <td className="p-3 sm:p-4">
-                    <Button2 onClick={() => setSelectedUserId(user.id)}>
+                    {
+                      (user.role =
+                        user.role === "moderator"
+                          ? "teacher"
+                          : user.role === "user"
+                            ? "student"
+                            : user.role)
+                    }
+                  </td>
+                  <td className="p-3 sm:p-4">
+                    <Button2 onClick={() => navigate(`/users/${user.id}`)}>
                       View
                     </Button2>
                   </td>

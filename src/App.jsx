@@ -6,9 +6,18 @@ import Navbar from "./components/Navbar";
 import UsersPage from "./components/UsersPage";
 import Login from "./components/Login";
 import Assignments from "./components/Assignments";
+import UserDetail from "./components/UserDetail";
 import { useState } from "react";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 
 export default function App() {
+  const navigate = useNavigate();
   const [accessToken, setAccessToken] = useState(
     () => localStorage.getItem("accessToken") || "",
   );
@@ -17,7 +26,6 @@ export default function App() {
     name: localStorage.getItem("userName") || "",
     id: Number(localStorage.getItem("userId")) || null,
   }));
-  const [page, setPage] = useState("home");
   const [authMode, setAuthMode] = useState("login");
 
   const handleAuthenticated = (authenticatedUser) => {
@@ -33,7 +41,7 @@ export default function App() {
       name,
       id: authenticatedUser.id || null,
     });
-    setPage("home");
+    navigate("/");
   };
 
   const handleLogout = () => {
@@ -43,7 +51,7 @@ export default function App() {
     localStorage.removeItem("userId");
     setAccessToken("");
     setUser({ role: "", name: "", id: null });
-    setPage("home");
+    navigate("/");
   };
 
   const canAccessUsers = user.role === "admin" || user.role === "moderator";
@@ -58,47 +66,98 @@ export default function App() {
         isAuthenticated={Boolean(accessToken)}
         userName={user.name}
         canAccessUsers={canAccessUsers}
-        onHome={() => setPage("home")}
+        onHome={() => navigate("/")}
         onSignUp={() => {
           setAuthMode("register");
-          setPage("auth");
+          navigate("/auth");
         }}
         onLogin={() => {
           setAuthMode("login");
-          setPage("auth");
+          navigate("/auth");
         }}
-        onUser={() => setPage("users")}
+        onUser={() => navigate("/users")}
         onLogout={handleLogout}
       />
-      {page === "assignments" ? (
-        canAccessAssignments ? (
-          <Assignments role={user.role} userId={user.id} />
-        ) : (
-          <p role="alert" className="mx-auto max-w-4xl p-8 text-rose-700">
-            You do not have permission to view assignments.
-          </p>
-        )
-      ) : page === "users" ? (
-        accessToken ? (
-          <UsersPage token={accessToken} role={user.role} />
-        ) : (
-          <Login initialMode="login" onAuthenticated={handleAuthenticated} />
-        )
-      ) : page === "auth" ? (
-        <Login initialMode={authMode} onAuthenticated={handleAuthenticated} />
-      ) : (
-        <>
-          <main className="flex flex-col justify-around w-full max-w-[65em] mx-auto px-4">
-            <Hero />
-            <ContentsCard
-              canAccessAssignments={canAccessAssignments}
-              onAssignments={() => setPage("assignments")}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <main className="flex flex-col justify-around w-full max-w-[65em] mx-auto px-4">
+                <Hero />
+                <ContentsCard
+                  canAccessAssignments={canAccessAssignments}
+                  onAssignments={() => navigate("/assignments")}
+                />
+                <CoursesCard />
+              </main>
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/users"
+          element={
+            accessToken ? (
+              <UsersPage token={accessToken} role={user.role} />
+            ) : (
+              <Login
+                initialMode="login"
+                onAuthenticated={handleAuthenticated}
+              />
+            )
+          }
+        />
+        <Route
+          path="/users/:userId"
+          element={
+            accessToken ? (
+              canAccessUsers ? (
+                <UserDetailRoute
+                  token={accessToken}
+                  onBack={() => navigate("/users")}
+                />
+              ) : (
+                <p role="alert" className="mx-auto max-w-4xl p-8 text-rose-700">
+                  You do not have permission to view users.
+                </p>
+              )
+            ) : (
+              <Login
+                initialMode="login"
+                onAuthenticated={handleAuthenticated}
+              />
+            )
+          }
+        />
+        <Route
+          path="/assignments"
+          element={
+            canAccessAssignments ? (
+              <Assignments role={user.role} userId={user.id} />
+            ) : (
+              <p role="alert" className="mx-auto max-w-4xl p-8 text-rose-700">
+                You do not have permission to view assignments.
+              </p>
+            )
+          }
+        />
+        <Route
+          path="/auth"
+          element={
+            <Login
+              initialMode={authMode}
+              onAuthenticated={handleAuthenticated}
             />
-            <CoursesCard />
-          </main>
-          <Footer />
-        </>
-      )}
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
+}
+
+function UserDetailRoute({ token, onBack }) {
+  const { userId } = useParams();
+  return <UserDetail userId={userId} token={token} onBack={onBack} />;
 }
